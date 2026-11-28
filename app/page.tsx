@@ -343,6 +343,8 @@ const handleVerifyPin = (e) => {
        }, 500);
      }
    }
+  }, 250);
+};
 
   const processAttendance = async (mode, photoUrl) => {
     const currentTime = new Date();
