@@ -7,7 +7,7 @@ import * as XLSX from 'xlsx';
 import {
   Clock, MapPin, Camera, CheckCircle2, History, User,
   LayoutDashboard, Users, Building2, Calendar, FileSpreadsheet,
-  LogIn, LogOut, Menu, X, ScanFace, Plus, Download, RefreshCw, AlertCircle, Lock
+  LogIn, LogOut, Menu, X, ScanFace, Plus, Download, RefreshCw, AlertCircle, Lock, Trash2
 } from 'lucide-react';
 
 function getDistanceMeters(lat1, lon1, lat2, lon2) {
@@ -395,6 +395,25 @@ const handleVerifyPin = (e) => {
     }
     setNewEmp({ nama: '', email: '', role: 'karyawan', cabang_id: branches[0]?.id || '' });
     fetchAllData();
+  };
+
+  const handleDeleteEmployee = async (emp) => {
+    const yakin = confirm(`Hapus karyawan "${emp.nama}" beserta seluruh riwayat absensinya?`);
+    if (!yakin) return;
+
+    // Hapus data relasi terlebih dahulu agar tidak terkena error foreign key
+    await supabase.from('attendances').delete().eq('profile_id', emp.id);
+    await supabase.from('attendances').delete().eq('user_id', emp.id);
+    await supabase.from('schedules').delete().eq('profile_id', emp.id);
+    await supabase.from('schedules').delete().eq('user_id', emp.id);
+
+    const { error } = await supabase.from('profiles').delete().eq('id', emp.id);
+    if (error) {
+      alert('Gagal menghapus karyawan: ' + error.message);
+      return;
+    }
+
+    await fetchAllData();
   };
 
   const handleAddBranch = async (e) => {
@@ -825,6 +844,13 @@ const handleVerifyPin = (e) => {
                               >
                                 <ScanFace className="w-3.5 h-3.5" /> Daftarkan Wajah
                               </button>
+                              <button
+  onClick={() => handleDeleteEmployee(emp)}
+  className="ml-1.5 text-xs bg-rose-50 text-rose-600 px-2.5 py-1.5 rounded-lg font-medium hover:bg-rose-100 inline-flex items-center gap-1"
+  title="Hapus Karyawan"
+>
+  <Trash2 className="w-3.5 h-3.5" /> Hapus
+</button>
                             </td>
                           </tr>
                         ))}
