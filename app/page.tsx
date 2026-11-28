@@ -464,33 +464,33 @@ const handleVerifyPin = (e) => {
     <div className="min-h-screen bg-slate-100 text-slate-800 flex justify-center">
       <div className={`w-full ${viewMode === 'employee' ? 'max-w-md' : 'max-w-5xl'} bg-white min-h-screen shadow-lg flex flex-col relative`}>
         
-        {/* HEADER */}
-        <header className="bg-blue-700 text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow">
-          <div className="flex items-center gap-2.5">
-            {viewMode === 'hrd' && (
-              <button
-                onClick={handleToggleMode}
-                className="text-xs font-semibold bg-white text-blue-700 px-3 py-1.5 rounded-full shadow-sm hover:bg-blue-50 flex items-center gap-1.5"
-              >
-                {viewMode === 'employee' && <Lock className="w-3.5 h-3.5" />}
-                {viewMode === 'employee' ? 'Panel HRD' : 'Mode Absen'}
-              </button>
-            )}
-            <div>
-              <h1 className="font-bold text-base tracking-tight">ABSENSI SBP</h1>
-              <p className="text-[11px] text-blue-100">
-                {viewMode === 'employee' ? `${currentUser?.nama || 'Karyawan'} • ${userBranch?.nama || 'HO'}` : 'Panel Manajemen HRD'}
-              </p>
-            </div>
-          </div>
+    {/* HEADER */}
+    <header className="bg-blue-700 text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30 shadow">
+    <div className="flex items-center gap-2.5">
+    {viewMode === 'hrd' && (
+      <button
+        onClick={() => setDrawerOpen(true)}
+        className="md:hidden p-1.5 rounded-lg bg-blue-800 hover:bg-blue-600"
+      >
+        <Menu className="w-5 h-5" />
+      </button>
+    )}
+    <div>
+      <h1 className="font-bold text-base tracking-tight">ABSENSI SBP</h1>
+      <p className="text-[11px] text-blue-100">
+        {viewMode === 'employee' ? 'Sistem Absensi Biometrik & GPS' : 'Panel Manajemen HRD'}
+      </p>
+    </div>
+  </div>
 
-          <button
-            onClick={() => setViewMode(viewMode === 'employee' ? 'hrd' : 'employee')}
-            className="text-xs font-semibold bg-white text-blue-700 px-3 py-1.5 rounded-full shadow-sm hover:bg-blue-50"
-          >
-            {viewMode === 'employee' ? 'Panel HRD' : 'Mode Absen'}
-          </button>
-        </header>
+  <button
+    onClick={handleToggleMode}
+    className="text-xs font-semibold bg-white text-blue-700 px-3 py-1.5 rounded-full shadow-sm hover:bg-blue-50 flex items-center gap-1.5"
+  >
+    {viewMode === 'employee' && <Lock className="w-3.5 h-3.5" />}
+    {viewMode === 'employee' ? 'Panel HRD' : 'Mode Absen'}
+  </button>
+</header>
 
         {/* ================= MODE KARYAWAN ================= */}
         {viewMode === 'employee' && (
