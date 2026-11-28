@@ -269,31 +269,45 @@ export default function AbsensiApp() {
           setCameraMsg('Kembali menghadap lurus ke kamera...');
         }
       } else if (step === 4) {
-        if (ratio > 0.40 && ratio < 0.60) {
-          clearInterval(intervalRef.current);
-          setCameraMsg('Mencocokkan identitas wajah...');
+     if (ratio > 0.42 && ratio < 0.58) {
+       clearInterval(intervalRef.current);
+       setCameraMsg('Tahan posisi lurus, mencocokkan wajah...');
 
-          const savedDescriptor = new Float32Array(targetUser.face_descriptor);
-          const distance = faceapi.euclideanDistance(detection.descriptor, savedDescriptor);
+       // Jeda 500ms agar kepala benar-benar diam dan tidak buram
+       setTimeout(async () => {
+         if (!videoRef.current) return;
+         const finalDetection = await faceapi
+           .detectSingleFace(videoRef.current, new faceapi.TinyFaceDetectorOptions())
+           .withFaceLandmarks()
+           .withFaceDescriptor();
 
-          if (distance > 0.52) {
-            closeCamera();
-            alert('Wajah tidak cocok! (Tingkat kemiripan tidak memenuhi syarat).');
-            return;
-          }
+         if (!finalDetection) {
+           closeCamera();
+           alert('Wajah tidak terdeteksi saat verifikasi akhir. Silakan coba lagi.');
+           return;
+         }
 
-          const canvas = document.createElement('canvas');
-          canvas.width = videoRef.current.videoWidth;
-          canvas.height = videoRef.current.videoHeight;
-          canvas.getContext('2d').drawImage(videoRef.current, 0, 0);
-          const photoDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+         const savedDescriptor = new Float32Array(targetUser.face_descriptor);
+         const distance = faceapi.euclideanDistance(finalDetection.descriptor, savedDescriptor);
 
-          await processAttendance(mode, photoDataUrl);
-          closeCamera();
-        }
-      }
-    }, 600);
-  };
+         // Toleransi 0.60 agar akurat lintas kamera laptop/HP & beda cahaya
+         if (distance > 0.60) {
+           closeCamera();
+           alert(`Wajah tidak cocok! (Skor jarak: ${distance.toFixed(2)}, batas maks: 0.60).`);
+           return;
+         }
+
+         const canvas = document.createElement('canvas');
+         canvas.width = videoRef.current.videoWidth;
+         canvas.height = videoRef.current.videoHeight;
+         canvas.getContext('2d').drawImage(videoRef.current, 0, 0);
+         const photoDataUrl = canvas.toDataURL('image/jpeg', 0.6);
+
+         await processAttendance(mode, photoDataUrl);
+         closeCamera();
+       }, 500);
+     }
+   }
 
   const processAttendance = async (mode, photoUrl) => {
     const currentTime = new Date();
