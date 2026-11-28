@@ -7,7 +7,7 @@ import * as XLSX from 'xlsx';
 import {
   Clock, MapPin, Camera, CheckCircle2, History, User,
   LayoutDashboard, Users, Building2, Calendar, FileSpreadsheet,
-  LogIn, LogOut, Menu, X, ScanFace, Plus, Download, RefreshCw, AlertCircle
+  LogIn, LogOut, Menu, X, ScanFace, Plus, Download, RefreshCw, AlertCircle, Lock
 } from 'lucide-react';
 
 function getDistanceMeters(lat1, lon1, lat2, lon2) {
@@ -29,6 +29,41 @@ export default function AbsensiApp() {
   const [empTab, setEmpTab] = useState('absen');
   const [hrdTab, setHrdTab] = useState('ringkasan');
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  // Kunci Akses Panel HRD
+const [hrdUnlocked, setHrdUnlocked] = useState(false);
+const [pinModalOpen, setPinModalOpen] = useState(false);
+const [pinInput, setPinInput] = useState('');
+const [pinError, setPinError] = useState('');
+const HRD_PIN = process.env.NEXT_PUBLIC_HRD_PIN || '123456';
+
+const handleToggleMode = () => {
+  if (viewMode === 'employee') {
+    if (hrdUnlocked) {
+      setViewMode('hrd');
+    } else {
+      setPinInput('');
+      setPinError('');
+      setPinModalOpen(true);
+    }
+  } else {
+    setHrdUnlocked(false);
+    setViewMode('employee');
+  }
+};
+
+const handleVerifyPin = (e) => {
+  e.preventDefault();
+  if (pinInput === HRD_PIN) {
+    setHrdUnlocked(true);
+    setPinModalOpen(false);
+    setPinInput('');
+    setPinError('');
+    setViewMode('hrd');
+  } else {
+    setPinError('PIN salah! Silakan coba lagi.');
+  }
+};
 
   // Waktu & AI Model (diisi via useEffect agar lolos prerender Next.js 16)
   const [now, setNow] = useState(null);
@@ -431,8 +466,12 @@ export default function AbsensiApp() {
         <header className="bg-blue-700 text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-20 shadow">
           <div className="flex items-center gap-2.5">
             {viewMode === 'hrd' && (
-              <button onClick={() => setDrawerOpen(!drawerOpen)} className="p-1.5 rounded-lg bg-blue-600 hover:bg-blue-500">
-                <Menu className="w-5 h-5" />
+              <button
+                onClick={handleToggleMode}
+                className="text-xs font-semibold bg-white text-blue-700 px-3 py-1.5 rounded-full shadow-sm hover:bg-blue-50 flex items-center gap-1.5"
+              >
+                {viewMode === 'employee' && <Lock className="w-3.5 h-3.5" />}
+                {viewMode === 'employee' ? 'Panel HRD' : 'Mode Absen'}
               </button>
             )}
             <div>
@@ -1018,6 +1057,55 @@ export default function AbsensiApp() {
             </main>
           </div>
         )}
+
+{/* MODAL PIN PANEL HRD */}
+{pinModalOpen && (
+  <div className="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <form
+      onSubmit={handleVerifyPin}
+      className="w-full max-w-xs bg-white rounded-2xl p-5 space-y-4 shadow-xl"
+    >
+      <div className="flex justify-between items-center">
+        <div className="flex items-center gap-2 text-blue-700 font-bold text-sm">
+          <Lock className="w-4 h-4" /> Akses Panel HRD
+        </div>
+        <button
+          type="button"
+          onClick={() => setPinModalOpen(false)}
+          className="p-1 rounded-full hover:bg-slate-100 text-slate-500"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      <p className="text-xs text-slate-500">
+        Masukkan PIN admin untuk mengelola data karyawan, cabang, dan laporan.
+      </p>
+
+      <input
+        type="password"
+        inputMode="numeric"
+        placeholder="Masukkan PIN HRD"
+        value={pinInput}
+        onChange={(e) => setPinInput(e.target.value)}
+        className="w-full border rounded-xl px-3.5 py-2.5 text-center text-base tracking-widest font-mono focus:outline-none focus:border-blue-600"
+        autoFocus
+        required
+      />
+
+      {pinError && (
+        <p className="text-xs text-rose-600 text-center font-medium">{pinError}</p>
+      )}
+
+      <button
+        type="submit"
+        className="w-full bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold hover:bg-blue-800"
+      >
+        Buka Panel HRD
+      </button>
+    </form>
+  </div>
+)}
 
         {/* MODAL KAMERA & LIVENESS */}
         {cameraModal.open && (
